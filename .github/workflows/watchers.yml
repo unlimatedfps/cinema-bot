@@ -1,0 +1,66 @@
+name: watchers
+
+# Scene (Avengers: Doomsday), elCinema (Avengers: Doomsday in any cinema in
+# Egypt) and Tazkarti (Al Ahly football) in ONE runner.
+#
+# GitHub's schedule alone only started runs a few times a day, so each run
+# checks every 3 minutes for ~55 minutes and then starts the next run itself.
+# The schedule below only restarts that chain if it ever breaks.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Print messages instead of sending them"
+        type: boolean
+        default: false
+      minutes:
+        description: "How long this run keeps checking"
+        type: string
+        default: "55"
+      chain:
+        description: "Start the next run when this one ends"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: watchers
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: Watch
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: >
+          bash loop.sh ${{ inputs.minutes || '55' }} 180
+          "scene_state.json elcinema_state.json ahly_state.json"
+          bash run_all.sh
+
+      - name: Start the next run
+        # Runs even if the step above failed, so the chain never stops.
+        # A run started with GITHUB_TOKEN via workflow_dispatch is allowed;
+        # the concurrency group keeps it from overlapping this one.
+        if: ${{ always() && !inputs.dry_run && (github.event_name == 'schedule' || inputs.chain) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run watchers.yml --ref main
