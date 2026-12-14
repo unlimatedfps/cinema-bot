@@ -1,10 +1,10 @@
 name: watchers
 
-# Scene (Avengers: Doomsday), elCinema (Avengers: Doomsday in any cinema in
-# Egypt) and Tazkarti (Al Ahly football) in ONE runner.
+# Tazkarti (Al Ahly football tickets), checked every minute. Scene and
+# elCinema are paused in run_all.sh.
 #
 # GitHub's schedule alone only started runs a few times a day, so each run
-# checks every 3 minutes for ~55 minutes and then starts the next run itself.
+# checks every minute for ~55 minutes and then starts the next run itself.
 # The schedule below only restarts that chain if it ever breaks.
 
 on:
@@ -52,7 +52,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
         run: >
-          bash loop.sh ${{ inputs.minutes || '55' }} 180
+          bash loop.sh ${{ inputs.minutes || '55' }} 60
           "scene_state.json elcinema_state.json ahly_state.json"
           bash run_all.sh
 
