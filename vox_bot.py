@@ -282,7 +282,7 @@ def save_state(state):
 
 
 MSG_LIMIT = 3500
-PRIORITY = ["doomsday"]
+PRIORITY = ["dune"]
 
 
 def tg(text):
@@ -372,7 +372,7 @@ def build_messages(rows):
     msgs.append(cur)
     head = "\U0001F3AC <b>نزلت " + str(len(rows)) + " حفلة جديدة - الماظة</b>"
     if any(is_vip(m) for m in by_movie):
-        head = "\U0001F6A8 <b>نزلت حفلات Avengers: Doomsday!</b>\n" + head
+        head = "\U0001F6A8 <b>نزلت حفلات Dune: Part Three!</b>\n" + head
     msgs[0] = head + msgs[0]
     msgs[-1] += "\n\n\U0001F517 " + BASE + "/showtimes?c=" + CINEMA
     return msgs
